@@ -1,73 +1,44 @@
-import { DatePipe } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
-export type UserRole = 'admin' | 'agent' | 'user';
-
-export interface UserItem {
-  id: number;
-  name: string;
-  email: string;
-  role: UserRole;
-  active: boolean;
-  created_at: string;
-}
-
-// TEMPORAL: datos de prueba. En la iteración 12 vienen del backend.
-const MOCK_USERS: UserItem[] = [
-  {
-    id: 2,
-    name: 'Ana Gómez',
-    email: 'ana@helpdesk.local',
-    role: 'agent',
-    active: true,
-    created_at: '2026-10-10T14:30:00Z',
-  },
-  {
-    id: 1,
-    name: 'Admin Principal',
-    email: 'admin@helpdesk.local',
-    role: 'admin',
-    active: true,
-    created_at: '2026-10-08T09:00:00Z',
-  },
-];
+import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
+import { Role, User } from '../../core/models';
 
 @Component({
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule],
   selector: 'app-users',
   styleUrl: './users.css',
   templateUrl: './users.html',
 })
 export class Users {
-  users = signal<UserItem[]>(MOCK_USERS);
+  private api = inject(ApiService);
+  private auth = inject(AuthService);
 
-  name = '';
-  email = '';
-  role: UserRole = 'user';
+  users = signal<User[]>([]);
+  error = signal('');
 
-  create() {
-    const user: UserItem = {
-      id: Date.now(), // TEMPORAL: el id real lo pondrá la base de datos
-      name: this.name.trim(),
-      email: this.email.trim(),
-      role: this.role,
-      active: true,
-      created_at: new Date().toISOString(),
-    };
-    this.users.update((list) => [user, ...list]);
-    this.name = '';
-    this.email = '';
-    this.role = 'user';
+  constructor() {
+    this.load();
   }
 
-  toggleActive(u: UserItem) {
-    this.users.update((list) =>
-      list.map((x) => (x.id === u.id ? { ...x, active: !x.active } : x)),
-    );
+  isMe(u: User) {
+    return u.id === this.auth.user()?.id;
   }
 
-  remove(u: UserItem) {
-    this.users.update((list) => list.filter((x) => x.id !== u.id));
+  load() {
+    this.api.users().subscribe({
+      next: (u) => this.users.set(u),
+      error: () => this.error.set('No se pudieron cargar los usuarios'),
+    });
+  }
+
+  update(u: User, data: { role?: Role; is_active?: boolean }) {
+    this.api.updateUser(u.id, data).subscribe({
+      next: (n) => this.users.update((list) => list.map((x) => (x.id === n.id ? n : x))),
+      error: () => {
+        this.error.set('No se pudo actualizar el usuario');
+        this.load();
+      },
+    });
   }
 }
