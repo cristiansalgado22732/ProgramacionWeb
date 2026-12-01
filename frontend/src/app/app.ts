@@ -1,13 +1,15 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './core/auth.service';
 import { Tickets } from './pages/tickets/tickets';
 
 @Component({
-  imports: [RouterOutlet, Tickets],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Tickets],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   protected readonly appName = 'HelpDesk';
+  protected auth = inject(AuthService);
 }
