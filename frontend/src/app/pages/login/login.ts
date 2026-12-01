@@ -22,7 +22,14 @@ export class Login {
     this.loading.set(true);
     this.error.set('');
     this.auth.login(this.email, this.password).subscribe({
+<<<<<<< HEAD
     next: () => this.router.navigate(['/tickets']),
+=======
+      next: (r) => {
+        console.log('Respuesta del login:', r); // TEMPORAL: en la iteración 10 se guarda la sesión
+        this.loading.set(false);
+      },
+>>>>>>> c7a62e57caf42c447b67a7e2015e67764835629e
       error: (e) => {
         this.error.set(
           e.status === 401
