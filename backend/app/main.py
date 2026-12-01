@@ -12,6 +12,15 @@ from .database import Base, SessionLocal, engine
 from .models import Role, User
 from .security import hash_password
 
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 def init_db():
     for _ in range(10):  # la BD puede tardar unos segundos en aceptar conexiones
